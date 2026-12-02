@@ -2,29 +2,29 @@ from collections import Counter
 from aoc import get_input
 
 waypoints = 'roygbv'
+N = len(waypoints)
 positions = { c: i for i, c in enumerate(waypoints) }
 
-def distance_between(a, b):
-    diff = positions[b] - positions[a]
-    if diff <= 0:
-        diff += len(positions)
-    return diff
+def distance(a, b):
+    return N - (a - b) % N
 
-program = get_input(2).strip()
+inp = get_input(2)
+program = [positions[c] for c in inp.strip()]
 
-pos = 'r'
+pos = positions['r']
 total_distance = 0
-for c in program:
-    total_distance += distance_between(pos, c)
-    pos = c
-print(total_distance)
-
+for new_pos in program:
+    total_distance += distance(pos, new_pos)
+    pos = new_pos
+print('☆', total_distance)
 
 opts = Counter(program)
 total_distance = 0
-pos = 'r'
-for c in 'rvbgyo':
-    if opts[c] > 0:
-        total_distance += distance_between(pos, c) + distance_between(c, c) * (opts[c] - 1)
-        pos = c
-print(total_distance)
+pos = positions['r']
+for c in (waypoints[pos::-1] + waypoints[:pos:-1]): # reversed waypoints starting at pos
+    new_pos = positions[c]
+    if opts[new_pos] > 0:
+        total_distance += distance(pos, new_pos) + distance(new_pos, new_pos) * (opts[new_pos] - 1)
+        pos = new_pos
+print('★', total_distance)
+

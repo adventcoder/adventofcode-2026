@@ -8,5 +8,5 @@ ids = [int(line) for line in inp.splitlines()]
 counts = Counter(ids)
 ranked = sorted(counts.keys(), key=counts.get)
 
-print(prod(ranked[-3:]))
-print(prod(ranked[:3]))
+print('☆', prod(ranked[-3:]))
+print('★', prod(ranked[:3]))
