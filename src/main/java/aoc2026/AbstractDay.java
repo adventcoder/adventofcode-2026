@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import java.util.concurrent.Callable;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import aoc2026.utils.TextIO;
 import picocli.CommandLine;
@@ -12,6 +14,7 @@ import picocli.CommandLine.Option;
 
 @Command(mixinStandardHelpOptions = true)
 public class AbstractDay implements Callable<Integer> {
+    public final int day;
 
     @Option(names = "--part1", description = "Run part 1")
     private boolean runPart1;
@@ -19,12 +22,24 @@ public class AbstractDay implements Callable<Integer> {
     @Option(names = "--part2", description = "Run part 2")
     private boolean runPart2;
 
+    public AbstractDay(int day) {
+        this.day = day;
+    }
+
+    public AbstractDay() {
+        this.day = getDay(getClass());
+    }
+
     public static void main(Class<? extends AbstractDay> mainClass, String[] args) throws Exception {
         new CommandLine(newInstance(mainClass)).execute(args);
     }
 
     public static AbstractDay newInstance(Class<? extends AbstractDay> dayClass) throws ReflectiveOperationException {
         return dayClass.getDeclaredConstructor().newInstance();
+    }
+
+    public static int getDay(Class<? extends AbstractDay> dayClass) {
+        return Integer.parseInt(dayClass.getSimpleName().replaceFirst("^Day", ""));
     }
 
     // this can be overridden in subclasses for quick testing
@@ -54,17 +69,17 @@ public class AbstractDay implements Callable<Integer> {
         String input = getInput();
 
         if (runPart1)
-            runPart("Part 1", this::part1, input);
+            runPart("Part 1", AbstractDay::part1, input);
 
         if (runPart2)
-            runPart("Part 2", this::part2, input);
+            runPart("Part 2", AbstractDay::part2, input);
 
         return 0;
     }
 
-    private void runPart(String prefix, PartFunction part, String input) throws Exception {
+    private void runPart(String prefix, PartFunction partFunction, String input) throws Exception {
         long startTime = System.nanoTime();
-        Object answer = part.call(input);
+        Object answer = partFunction.call(this, input);
         long endTime = System.nanoTime();
 
         printAnswer(prefix, answer, endTime - startTime);

@@ -7,10 +7,12 @@ public class Day3 extends AbstractDay {
         int count = 0;
         for (int y1 = 0; y1 < grid.length; y1++) {
             for (int x1 = 0; x1 < grid[y1].length(); x1++) {
-                int n = Math.min(grid[y1].length() - x1, grid.length - y1);
+                if (grid[y1].charAt(x1) != '#') continue;
+
+                int n = Math.min(grid.length - y1, grid[y1].length() - x1);
                 for (int i = 1; i < n; i++) {
                     int x2 = x1 + n, y2 = y1 + n;
-                    if (grid[y1].charAt(x1) == '#' && grid[y1].charAt(x2) == '#' && grid[y2].charAt(x1) == '#' && grid[y2].charAt(x2) == '#')
+                    if (grid[y1].charAt(x2) == '#' && grid[y2].charAt(x1) == '#' && grid[y2].charAt(x2) == '#')
                         count++;
                 }
             }

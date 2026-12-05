@@ -1,6 +1,7 @@
 package aoc2026;
 
 public class Day2 extends AbstractDay {
+
     private static final String waypoints = "roygbv";
 
     public Integer part1(String input) {

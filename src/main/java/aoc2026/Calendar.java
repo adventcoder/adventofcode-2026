@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.logging.Logger;
 
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
@@ -30,14 +30,15 @@ public class Calendar {
         Set<Class<? extends AbstractDay>> dayClasses = reflections.getSubTypesOf(AbstractDay.class);
 
         List<AbstractDay> days = new ArrayList<>();
-        for (Class<? extends AbstractDay> dayClass : dayClasses) {
+        for (Class<?> dayClass : dayClasses) {
             if (Modifier.isAbstract(dayClass.getModifiers())) continue;
 
-            days.add(AbstractDay.newInstance(dayClass));
+            days.add(AbstractDay.newInstance(dayClass.asSubclass(AbstractDay.class)));
         }
 
-        days.sort(Comparator.comparing(day -> day.getClass().getSimpleName())); //TODO: natsort day numbers
-
-        days.forEach(day -> cmd.addSubcommand(day.getClass().getSimpleName(), new CommandLine(day)));
+        days.sort(Comparator.comparingInt(day -> day.day));
+        for (AbstractDay day : days) {
+            cmd.addSubcommand(day.getClass().getSimpleName(), new CommandLine(day));
+        }
     }
 }
