@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collector;
 import java.util.stream.Stream;
@@ -16,7 +17,7 @@ public class Counter<T> extends Object2IntOpenHashMap<T> {
         addAll(iter);
     }
 
-    public static <T> Collector<T, Counter<T>, Counter<T>> collector() {
+    public static <T> Collector<T, Counter<T>, Counter<T>> into() {
         return Collector.of(
             Counter::new,
             Counter::add,
@@ -81,19 +82,21 @@ public class Counter<T> extends Object2IntOpenHashMap<T> {
             .map(entry -> entry.getKey());
     }
 
-    public Stream<T> mostCommon(int n) {
+    public List<T> mostCommon(int n) {
         return object2IntEntrySet()
             .stream()
             .sorted(Comparator.<Object2IntMap.Entry<T>>comparingInt(entry -> entry.getIntValue()).reversed())
-            .limit(Math.max(0, n))
-            .map(entry -> entry.getKey());
+            .limit(n)
+            .map(entry -> entry.getKey())
+            .toList();
     }
 
-    public Stream<T> leastCommon(int n) {
+    public List<T> leastCommon(int n) {
         return object2IntEntrySet()
             .stream()
             .sorted(Comparator.comparingInt(entry -> entry.getIntValue()))
-            .limit(Math.max(0, n))
-            .map(entry -> entry.getKey());
+            .limit(n)
+            .map(entry -> entry.getKey())
+            .toList();
     }
 }

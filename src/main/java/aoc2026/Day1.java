@@ -1,23 +1,23 @@
 package aoc2026;
 
 import aoc2026.utils.Counter;
-import aoc2026.utils.IntMath;
+import aoc2026.utils.Fn;
 
 public class Day1 extends AbstractDay {
 
     public Integer part1(String input) {
         Counter<Integer> counts = input.lines()
             .map(Integer::valueOf)
-            .collect(Counter.collector());
+            .collect(Counter.into());
 
-        return counts.mostCommon(3).reduce(1, IntMath::product);
+        return Fn.productInt(counts.mostCommon(3));
     }
 
     public Integer part2(String input) {
         Counter<Integer> counts = input.lines()
             .map(Integer::valueOf)
-            .collect(Counter.collector());
+            .collect(Counter.into());
 
-        return counts.leastCommon(3).reduce(1, IntMath::product);
+        return Fn.productInt(counts.leastCommon(3));
     }
 }
