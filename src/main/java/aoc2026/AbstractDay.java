@@ -46,7 +46,7 @@ public class AbstractDay implements Callable<Integer> {
     }
 
     public String getInputName() {
-        return getClass().getSimpleName() + ".txt";
+        return "Day" + day + ".txt";
     }
 
     public Object part1(String input) throws Exception {

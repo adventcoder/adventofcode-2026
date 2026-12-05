@@ -1,6 +1,6 @@
 package aoc2026;
 
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,32 +9,34 @@ import aoc2026.utils.Fn;
 
 public class Day5 extends AbstractDay {
     public Integer part1(String input) {
-        return Fn.sumInt(expand(0, parse(input), 3));
+        List<Button> buttons = parse(input);
+        Set<Integer> nums = new HashSet<>();
+        nums.add(0);
+        nums.addAll(expand(nums, buttons));
+        nums.addAll(expand(nums, buttons));
+        nums.addAll(expand(nums, buttons));
+        return Fn.sumInt(nums);
     }
 
     public Integer part2(String input) {
-        return Fn.sumInt(expand(0, parse(input), Integer.MAX_VALUE));
+        List<Button> buttons = parse(input);
+        Set<Integer> nums = new HashSet<>();
+        nums.add(0);
+        while (nums.addAll(expand(nums, buttons))) {
+        }
+        return Fn.sumInt(nums);
     }
 
-    private static Set<Integer> expand(int start, List<Button> buttons, int maxDepth) {
-        Set<Integer> seen = new HashSet<>();
-        seen.add(start);
-        List<Integer> newNums = List.of(start);
-
-        for (int i = 0; i < maxDepth && !newNums.isEmpty(); i++) {
-            List<Integer> currNums = newNums;
-            newNums = new ArrayList<>();
-            for (int num : currNums) {
-                for (Button button : buttons) {
-                    int newNum = button.apply(num);
-                    if (newNum <= 9999 && seen.add(newNum)) {
-                        newNums.add(newNum);
-                    }
-                }
+    private static Set<Integer> expand(Collection<Integer> nums, List<Button> buttons) {
+        Set<Integer> result = new HashSet<>();
+        for (int num : nums) {
+            for (Button button : buttons) {
+                int newNum = button.apply(num);
+                if (newNum <= 9999)
+                    result.add(newNum);
             }
         }
-
-        return seen;
+        return result;
     }
 
     public List<Button> parse(String input) {
