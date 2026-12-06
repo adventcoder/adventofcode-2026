@@ -1,6 +1,6 @@
 package aoc2026;
 
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,34 +9,28 @@ import aoc2026.utils.Fn;
 
 public class Day5 extends AbstractDay {
     public Integer part1(String input) {
-        List<Button> buttons = parse(input);
-        Set<Integer> nums = new HashSet<>();
-        nums.add(0);
-        nums.addAll(expand(nums, buttons));
-        nums.addAll(expand(nums, buttons));
-        nums.addAll(expand(nums, buttons));
-        return Fn.sumInt(nums);
+        return Fn.sumInt(expand(parse(input), 3));
     }
 
     public Integer part2(String input) {
-        List<Button> buttons = parse(input);
-        Set<Integer> nums = new HashSet<>();
-        nums.add(0);
-        while (nums.addAll(expand(nums, buttons))) {
-        }
-        return Fn.sumInt(nums);
+        return Fn.sumInt(expand(parse(input), Integer.MAX_VALUE));
     }
 
-    private static Set<Integer> expand(Collection<Integer> nums, List<Button> buttons) {
-        Set<Integer> result = new HashSet<>();
-        for (int num : nums) {
-            for (Button button : buttons) {
-                int newNum = button.apply(num);
-                if (newNum <= 9999)
-                    result.add(newNum);
+    private Set<Integer> expand(List<Button> buttons, int depth) {
+        List<Integer> frontier = List.of(0);
+        Set<Integer> nums = new HashSet<>(frontier);
+        while (!frontier.isEmpty() && depth-- > 0) {
+            List<Integer> nextFrontier = new ArrayList<>();
+            for (Integer num : frontier) {
+                for (Button button : buttons) {
+                    Integer newNum = button.apply(num);
+                    if (newNum <= 9999 && nums.add(newNum))
+                        nextFrontier.add(newNum);
+                }
             }
+            frontier = nextFrontier;
         }
-        return result;
+        return nums;
     }
 
     public List<Button> parse(String input) {

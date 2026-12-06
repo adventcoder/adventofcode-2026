@@ -1,11 +1,10 @@
+package aoc2026;
+
 import org.junit.jupiter.api.Test;
 
-import aoc2026.AbstractDay;
-import aoc2026.Day1;
-
-public class Day1Test extends AbstractDayTest {
-    public Day1Test() {
-        super(new Day1());
+public class Day2Test extends AbstractDayTest {
+    public Day2Test() {
+        super(new Day2());
     }
 
     @Test
