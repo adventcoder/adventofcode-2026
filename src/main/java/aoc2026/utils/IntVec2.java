@@ -2,6 +2,8 @@ package aoc2026.utils;
 
 public record IntVec2(int x, int y) {
 
+    public static final IntVec2 ZERO = new IntVec2(0, 0);
+
     public static final IntVec2 N = new IntVec2(0, -1);
     public static final IntVec2 S = new IntVec2(0, 1);
     public static final IntVec2 E = new IntVec2(1, 0);
@@ -57,5 +59,10 @@ public record IntVec2(int x, int y) {
 
     public String toString() {
         return x + "," + y;
+    }
+
+    public static IntVec2 parse(String s) {
+        String[] parts = s.split(",", 2);
+        return new IntVec2(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]));
     }
 }

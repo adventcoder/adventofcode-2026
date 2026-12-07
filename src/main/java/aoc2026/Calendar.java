@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
@@ -27,16 +29,11 @@ public class Calendar {
         Reflections reflections = new Reflections("aoc2026", Scanners.SubTypes);
         Set<Class<? extends AbstractDay>> dayClasses = reflections.getSubTypesOf(AbstractDay.class);
 
-        List<AbstractDay> days = new ArrayList<>();
         for (Class<?> dayClass : dayClasses) {
             if (Modifier.isAbstract(dayClass.getModifiers())) continue;
 
-            days.add(AbstractDay.newInstance(dayClass.asSubclass(AbstractDay.class)));
-        }
-
-        days.sort(Comparator.comparingInt(day -> day.day));
-        for (AbstractDay day : days) {
-            cmd.addSubcommand(day.getClass().getSimpleName(), new CommandLine(day));
+            AbstractDay day = AbstractDay.newInstance(dayClass.asSubclass(AbstractDay.class));
+            cmd.addSubcommand(dayClass.getSimpleName(), new CommandLine(day));
         }
     }
 }

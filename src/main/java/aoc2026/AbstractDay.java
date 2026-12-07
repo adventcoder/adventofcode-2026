@@ -12,21 +12,11 @@ import picocli.CommandLine.Option;
 
 @Command(mixinStandardHelpOptions = true)
 public class AbstractDay implements Callable<Integer> {
-    public final int day;
-
     @Option(names = "--part1", description = "Run part 1")
     private boolean runPart1;
 
     @Option(names = "--part2", description = "Run part 2")
     private boolean runPart2;
-
-    public AbstractDay(int day) {
-        this.day = day;
-    }
-
-    public AbstractDay() {
-        this.day = getDay(getClass());
-    }
 
     public static void main(Class<? extends AbstractDay> mainClass, String[] args) throws Exception {
         new CommandLine(newInstance(mainClass)).execute(args);
@@ -36,17 +26,13 @@ public class AbstractDay implements Callable<Integer> {
         return dayClass.getDeclaredConstructor().newInstance();
     }
 
-    public static int getDay(Class<? extends AbstractDay> dayClass) {
-        return Integer.parseInt(dayClass.getSimpleName().replaceFirst("^Day", ""));
-    }
-
     // this can be overridden in subclasses for quick testing
     public String getInput() throws IOException {
         return TextIO.readResource(getClass(), getInputName(), StandardCharsets.UTF_8);
     }
 
     public String getInputName() {
-        return "Day" + day + ".txt";
+        return getClass().getSimpleName() + ".txt";
     }
 
     public Object part1(String input) throws Exception {
