@@ -54,4 +54,8 @@ public record IntVec2(int x, int y) {
     public IntVec2 perpLeft() {
         return new IntVec2(y, -x);
     }
+
+    public String toString() {
+        return x + "," + y;
+    }
 }
