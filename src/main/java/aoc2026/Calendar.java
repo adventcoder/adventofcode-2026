@@ -1,12 +1,7 @@
 package aoc2026;
 
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 import java.util.Set;
-import java.util.SortedMap;
-import java.util.TreeMap;
 
 import org.reflections.Reflections;
 import org.reflections.scanners.Scanners;
