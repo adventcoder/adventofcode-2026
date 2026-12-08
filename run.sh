@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-mvn -q compile
+mvn compile
 
 CLASSPATH="target/classes:$(cat target/classpath.txt)"
 
