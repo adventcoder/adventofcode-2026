@@ -17,21 +17,11 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 public class Day7 extends AbstractDay {
     
     public IntVec2 part1(String input) {
-        // for (String line : input.split("\n")) {
-        //     String[] tokens = line.split("\\s+");
-        //     if (tokens[2].equals("at")) {
-        //         System.out.println(tokens[0] + " = {" + tokens[3] + "}");
-        //     } else if (tokens[3].equals("from")) {
-        //         System.out.println(tokens[0] + " = " + tokens[4] + " + {" + tokens[2] + "}");
-        //     } else {
-        //         System.out.println(tokens[0] + " = (" + tokens[3] + " + " + tokens[5] + ") / 2");
-        //     }
-        // }
-        return solve(parse(input)).get("SHOVEL");
+        return solve(parse(input), "SHOVEL");
     }
 
     public IntVec2 part2(String input) {
-        return solve(parse(input)).get("X");
+        return solve(parse(input), "X");
     }
 
     private List<Instruction> parse(String input) {
@@ -41,30 +31,24 @@ public class Day7 extends AbstractDay {
         return rows;
     }
 
-    private Map<String, IntVec2> solve(List<Instruction> rows) {
+    private IntVec2 solve(List<Instruction> rows, String target) {
         List<String> pivots = new ArrayList<>();
 
+        // process the target var last
+        // that way it'll be at the bottom of the upper triangular matrix and not require any back substitution
         Set<String> vars = new HashSet<>();
         for (Instruction row : rows)
             vars.addAll(row.coeffs.keySet());
+        vars.remove(target);
 
         for (String var : vars) {
-            int rank = pivots.size();
+            Instruction pivotRow = findPivotRow(rows, var, pivots.size());
+            if (pivotRow == null) continue;
 
-            int iPivot = IntStream.range(rank, rows.size())
-                .filter(i -> rows.get(i).coeffs.getInt(var) != 0)
-                .findAny()
-                .orElse(-1);
-            if (iPivot < 0) continue;
-
-            Collections.swap(rows, iPivot, rank);
             pivots.add(var);
-            Instruction pivotRow = rows.get(rank);
 
             int a = pivotRow.coeffs.getInt(var);
-            for (int i = 0; i < rows.size(); i++) {
-                if (i == rank) continue;
-
+            for (int i = pivots.size(); i < rows.size(); i++) {
                 Instruction row = rows.get(i);
                 int b = row.coeffs.getInt(var);
                 if (b != 0) {
@@ -75,15 +59,20 @@ public class Day7 extends AbstractDay {
             }
         }
 
-        Map<String, IntVec2> solution = new HashMap<>();
-        for (int i = 0; i < pivots.size(); i++) {
-            String pivot = pivots.get(i);
-            Instruction row = rows.get(i);
-            solution.put(pivot, row.pos.div(row.coeffs.getInt(pivot)));
-        }
+        Instruction row = findPivotRow(rows, target, pivots.size());
+        return row.pos.div(row.coeffs.getInt(target));
+    }
 
-        System.out.println(solution);
-        return solution;
+    private Instruction findPivotRow(List<Instruction> rows, String pivot, int start) {
+        for (int i = start; i < rows.size(); i++) {
+            Instruction row = rows.get(i);
+            if (row.coeffs.getInt(pivot) != 0) {
+                rows.set(i, rows.get(start));
+                rows.set(start, row);
+                return row;
+            }
+        }
+        return null;
     }
 
     public class Instruction {
