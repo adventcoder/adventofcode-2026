@@ -1,13 +1,9 @@
 package aoc2026;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 import aoc2026.utils.IntMath;
 import aoc2026.utils.IntVec2;
