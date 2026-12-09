@@ -1,90 +1,89 @@
 package aoc2026;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import aoc2026.utils.IntMath;
 import aoc2026.utils.IntVec2;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-//TODO: cleanup/fixme
 public class Day7 extends AbstractDay {
     
     public IntVec2 part1(String input) {
-        return eval(parse(input), "SHOVEL");
+        // for (String line : input.split("\n")) {
+        //     String[] tokens = line.split("\\s+");
+        //     if (tokens[2].equals("at")) {
+        //         System.out.println(tokens[0] + " = {" + tokens[3] + "}");
+        //     } else if (tokens[3].equals("from")) {
+        //         System.out.println(tokens[0] + " = " + tokens[4] + " + {" + tokens[2] + "}");
+        //     } else {
+        //         System.out.println(tokens[0] + " = (" + tokens[3] + " + " + tokens[5] + ") / 2");
+        //     }
+        // }
+        return solve(parse(input)).get("SHOVEL");
     }
 
     public IntVec2 part2(String input) {
-        return eval(parse(input), "X");
+        return solve(parse(input)).get("X");
     }
 
-    private Set<Instruction> parse(String input) {
-        Set<Instruction> rows = new HashSet<>();
-        for (String line : input.split("\n")) {
+    private List<Instruction> parse(String input) {
+        List<Instruction> rows = new ArrayList<>();
+        for (String line : input.split("\n"))
             rows.add(new Instruction(line.split("\\s+")));
-        }
         return rows;
     }
 
-    private IntVec2 eval(Set<Instruction> rows, String target) {
-        Map<String, Instruction> pivotRows = new HashMap<>();
-        List<String> pivotVars = new ArrayList<>();
+    private Map<String, IntVec2> solve(List<Instruction> rows) {
+        List<String> pivots = new ArrayList<>();
 
-        Queue<String> queue = new ArrayDeque<>();
-        queue.add(target);
+        Set<String> vars = new HashSet<>();
+        for (Instruction row : rows)
+            vars.addAll(row.coeffs.keySet());
 
-        while (!queue.isEmpty()) {
-            String var = queue.poll();
-            pivotVars.add(var);
+        for (String var : vars) {
+            int rank = pivots.size();
 
-            Instruction pivotRow = rows.stream()
-                .filter(eqn -> eqn.coeffs.getInt(var) != 0)
+            int iPivot = IntStream.range(rank, rows.size())
+                .filter(i -> rows.get(i).coeffs.getInt(var) != 0)
                 .findAny()
-                .get();
+                .orElse(-1);
+            if (iPivot < 0) continue;
 
-            rows.remove(pivotRow);
-            pivotRows.put(var, pivotRow);
+            Collections.swap(rows, iPivot, rank);
+            pivots.add(var);
+            Instruction pivotRow = rows.get(rank);
 
-            // Elimination
             int a = pivotRow.coeffs.getInt(var);
-            for (Instruction row : rows) {
+            for (int i = 0; i < rows.size(); i++) {
+                if (i == rank) continue;
+
+                Instruction row = rows.get(i);
                 int b = row.coeffs.getInt(var);
                 if (b != 0) {
-                    int g = IntMath.gcd(a, b);
-                    row.mul(b / g);
-                    row.subMul(pivotRow, a / g);
+                    int g = IntMath.gcd(Math.abs(a), Math.abs(b));
+                    row.mul(a / g);
+                    row.subMul(pivotRow, b / g);
                 }
-            }
-
-            for (String depVar : pivotRow.coeffs.keySet()) {
-                if (!pivotRows.containsKey(depVar))
-                    queue.add(depVar);
             }
         }
 
-        // Back substitution
-        Map<String, IntVec2> vals = new HashMap<>();
-        for (int i = pivotVars.size() - 1; i >= 0; i--) {
-            String var = pivotVars.get(i);
-            Instruction row = pivotRows.get(var);
-
-            IntVec2 result = row.pos;
-            for (var entry : row.coeffs.object2IntEntrySet()) {
-                if (!entry.getKey().equals(var)) {
-                    result = result.sub(vals.get(entry.getKey()).mul(entry.getIntValue()));
-                }
-            }
-            vals.put(var, result.div(row.coeffs.getInt(var)));
+        Map<String, IntVec2> solution = new HashMap<>();
+        for (int i = 0; i < pivots.size(); i++) {
+            String pivot = pivots.get(i);
+            Instruction row = rows.get(i);
+            solution.put(pivot, row.pos.div(row.coeffs.getInt(pivot)));
         }
- 
-        return vals.get(target);
+
+        System.out.println(solution);
+        return solution;
     }
 
     public class Instruction {
