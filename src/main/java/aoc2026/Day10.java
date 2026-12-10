@@ -73,7 +73,7 @@ public class Day10 extends AbstractDay {
             var current = open.poll();
             List<Point> ps = current.points();
 
-            if (current.g() != costs.get(ps)) continue;
+            if (current.g() != costs.get(ps)) continue; // prune stale branches
 
             if (ps.equals(ends)) {
                 return current.g();
@@ -87,7 +87,6 @@ public class Day10 extends AbstractDay {
                 if (g >= costs.getOrDefault(ns, Integer.MAX_VALUE)) continue;
 
                 costs.put(ns, g);
-
                 open.add(new Entry(ns, g, g + estimate(ns, distances)));
             }
         }
