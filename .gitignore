@@ -1,3 +1,4 @@
 .vscode
 target/
 Day*.txt
+Day*.properties
