@@ -5,14 +5,14 @@ public class Day3 extends AbstractDay {
     public Integer part1(String input) {
         String[] grid = input.split("\n");
         int count = 0;
-        for (int y1 = 0; y1 < grid.length; y1++) {
-            for (int x1 = 0; x1 < grid[y1].length(); x1++) {
+        for (int y1 = 0; y1 < grid.length - 1; y1++) {
+            for (int x1 = 0; x1 < grid[y1].length() - 1; x1++) {
                 if (grid[y1].charAt(x1) != '#') continue;
 
-                int n = Math.min(grid.length - y1, grid[y1].length() - x1);
-                for (int i = 1; i < n; i++) {
-                    int x2 = x1 + n, y2 = y1 + n;
-                    if (grid[y1].charAt(x2) == '#' && grid[y2].charAt(x1) == '#' && grid[y2].charAt(x2) == '#')
+                int N = Math.min(grid.length - y1, grid[y1].length() - x1);
+                for (int n = 2; n <= N; n++) {
+                    int x2 = x1 + n - 1, y2 = y1 + n - 1;
+                    if (grid[y2].charAt(x2) == '#' && grid[y2].charAt(x1) == '#' && grid[y1].charAt(x2) == '#')
                         count++;
                 }
             }
