@@ -38,7 +38,7 @@ public class Day11 extends AbstractDay {
         public static Operator parse(String line) {
             String[] tokens = line.split("\\s+");
 
-            Operator instruction = switch (tokens[3]) {
+            Operator op = switch (tokens[3]) {
                 case "+" -> new Add(Long.parseLong(tokens[4]));
                 case "-" -> new SubtractFrom(Long.parseLong(tokens[2]));
                 default -> throw new InputMismatchException(tokens[3]);
@@ -51,10 +51,10 @@ public class Day11 extends AbstractDay {
                     default -> throw new InputMismatchException(tokens[7]);
                 };
 
-                instruction = new Conditional(instruction, cond);
+                op = new Conditional(op, cond);
             }
 
-            return instruction;
+            return op;
         }
     }
 
