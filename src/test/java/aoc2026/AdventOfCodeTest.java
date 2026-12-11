@@ -141,11 +141,17 @@ class AdventOfCodeTest {
             ZoneOffset.ofHours(-5)
         );
 
-        if (today.getYear() != YEAR ||
-            today.getMonth() != Month.DECEMBER) {
+        LocalDate start = LocalDate.of(YEAR, Month.DECEMBER, 1);
+        LocalDate end = LocalDate.of(YEAR, Month.DECEMBER, 12);
+
+        if (today.isBefore(start)) {
             return 0;
         }
 
-        return Math.min(today.getDayOfMonth(), 25);
+        if (today.isAfter(end)) {
+            return 12;
+        }
+
+        return today.getDayOfMonth();
     }
 }
